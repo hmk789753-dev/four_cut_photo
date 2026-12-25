@@ -1,36 +1,37 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
-<title>크리스마스 새해 인생네컷</title>
-<meta name="claude:search" content="크리스마스와 새해 인생네컷 사진 프레임을 꾸미는 포토부스 페이지. 프레임 모양과 색을 고르고 사진을 넣거나 카메라로 찍어 이미지로 저장한다. 빨간 배경에 눈사람 마을, 산타 모자 강아지, 루돌프 곰, 펭귄 그림이 있고, 새해 테마에는 해돋이와 한복 입은 양이 나온다. Christmas photo booth, four-cut photo strip frame maker.">
+<title>오늘네컷</title>
+<meta name="claude:search" content="오늘네컷: 네컷 사진 프레임을 꾸미는 포토부스 페이지. 프레임 모양과 색을 고르고 사진을 넣거나 카메라로 찍어 이미지로 저장한다. 빨간 배경에 눈사람 마을, 산타 모자 강아지, 루돌프 곰, 펭귄 그림이 있고, 새해 테마에는 해돋이와 한복 입은 양이 나온다. Christmas photo booth, four-cut photo strip frame maker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Lilita+One&display=swap">
-<link rel="stylesheet" href="style.css"></head><body>
-<header><h1>크리스마스 · 새해 인생네컷</h1><p>칸을 누르면 사진을 넣을 수 있어요</p></header>
+<link rel="stylesheet" href="style.css"></head><body class="athome">
+<section id="home" aria-labelledby="ht"><h1 id="ht" data-t="h1">오늘네컷</h1><p data-t="choose">언어를 선택해 주세요</p><div id="homeLangs"></div></section>
+<header><div id="tools"><button id="goHome" data-aria="home" aria-label="홈으로" title="홈으로"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg></button><select id="lang" data-aria="lang"></select></div><h1 data-t="h1">오늘네컷</h1><p data-t="hint">칸을 누르면 사진을 넣고, 끌면 자리를 옮길 수 있어요</p></header>
 <main>
 <section id="stage" aria-label="미리보기">
- <div id="box"><canvas id="cv" role="img" aria-label="인생네컷 미리보기"></canvas>
-  <div id="cam" hidden><video id="vid" playsinline muted autoplay></video><div id="cnt" aria-live="assertive"></div><button id="stop">그만 찍기</button></div></div>
+ <div id="box"><canvas id="cv" role="img" data-aria="preview" aria-label="오늘네컷 미리보기"></canvas><div id="dels"></div>
+  <div id="cam" hidden><video id="vid" playsinline muted autoplay></video><div id="cnt" aria-live="assertive"></div><button id="stop" data-t="stop">그만 찍기</button></div></div>
  <div id="film" hidden><p id="left" role="status"></p><div id="cells"></div></div>
  <div class="row" id="chips" style="justify-content:center"></div>
  <div id="edit" hidden><label for="zoom" id="zl">확대</label><input type="range" id="zoom" min="1" max="3" step="0.01" value="1">
-  <div class="row"><button id="rep">사진 바꾸기</button><button id="swap">다음 컷과 자리 바꾸기</button><button id="del">빼기</button></div></div>
+  <div class="row"><button id="rep" data-t="replace">사진 바꾸기</button></div></div>
  <p id="msg" role="status"></p>
 </section>
 <section id="panel">
- <div class="row"><label class="b main">사진 여러 장 넣기<input class="vh" type="file" id="many" accept="image/*" multiple></label><button id="shoot">카메라로 찍기</button><input class="vh" type="file" id="one" accept="image/*" tabindex="-1" aria-hidden="true"></div>
- <div><h2>테마</h2><div class="row" id="themes"></div></div>
- <div><h2>프레임 모양</h2><div id="lays"></div></div>
- <div><h2>프레임 색</h2><div class="row" id="cols"></div></div>
- <div><h2>사진 느낌</h2><div class="row" id="fils"></div></div>
- <div><h2><label for="title">가운데 문구</label></h2><input id="title" maxlength="18" value="MERRY CHRISTMAS"></div>
- <div><label class="ck"><input type="checkbox" id="date" checked>아래에 날짜 넣기</label>
- <label class="ck" id="twoL"><input type="checkbox" id="two">4×6 인화용으로 두 장 나란히 저장</label></div>
- <button class="main" id="save" style="min-height:54px;font-size:20px">이미지로 저장</button>
- <p style="margin:0">빈 칸은 투명하게 저장돼요. 사진 없이 저장하면 다른 사진 앱에서 프레임으로 쓸 수 있어요.</p>
+ <div class="row"><label class="b main"><span data-t="many">사진 여러 장 넣기</span><input class="vh" type="file" id="many" accept="image/*" multiple></label><button id="shoot" data-aria="camera" aria-label="카메라로 찍기" title="카메라로 찍기"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button><input class="vh" type="file" id="one" accept="image/*" tabindex="-1" aria-hidden="true"></div>
+ <div><h2 data-t="themes">테마</h2><div class="row" id="themes"></div></div>
+ <div><h2 data-t="lays">프레임 모양</h2><div id="lays"></div></div>
+ <div><h2 data-t="cols">프레임 색</h2><div class="row" id="cols"></div></div>
+ <div><h2 data-t="fils">사진 느낌</h2><div class="row" id="fils"></div></div>
+ <div><h2><label for="title" data-t="title">가운데 문구</label></h2><input id="title" maxlength="18" value="MERRY CHRISTMAS"></div>
+ <div><label class="ck"><input type="checkbox" id="date" checked><span data-t="date">아래에 날짜 넣기</span></label>
+ <label class="ck" id="twoL"><input type="checkbox" id="two"><span data-t="two">4×6 인화용으로 두 장 나란히 저장</span></label></div>
+ <button class="main" id="save" data-t="save" style="min-height:54px;font-size:20px">이미지로 저장</button>
+ <p style="margin:0" data-t="note">빈 칸은 투명하게 저장돼요. 사진 없이 저장하면 다른 사진 앱에서 프레임으로 쓸 수 있어요.</p>
 </section>
 </main>
-<dialog id="cdlg"><h2 id="ct">카메라로 찍기</h2><p id="cm"></p><div id="pickW" hidden style="margin-bottom:12px"><label for="camsel">사용할 카메라</label><br><select id="camsel"></select></div><div class="row"><label class="b main" id="snapL"><span id="snapT">1컷 찍기</span><input class="vh" type="file" id="snapF" accept="image/*" capture="user"></label><button id="auto">연속으로 찍기</button><label class="b" for="many" id="useF">사진 파일로 넣기</label><button id="cx">닫기</button></div></dialog>
-<dialog id="pdlg" aria-labelledby="pt"><h2 id="pt">마음에 드는 사진 고르기</h2><p id="pm" role="status"></p><div id="shots"></div><div class="row"><button class="main" id="pok">이대로 넣기</button></div></dialog>
-<dialog id="dlg"><h2>완성됐어요</h2><img id="out" alt="완성된 인생네컷"><p>파일로 저장을 누르면 다운로드 폴더에 저장돼요.</p><div class="row"><button class="main" id="dl" hidden>파일로 저장</button><button id="close">닫기</button></div></dialog>
-<script src="app.js"></script></body></html>
+<dialog id="cdlg"><h2 id="ct" data-t="cam_title">카메라로 찍기</h2><p id="cm"></p><div id="pickW" hidden style="margin-bottom:12px"><label for="camsel" data-t="cam_select">사용할 카메라</label><br><select id="camsel"></select></div><div class="row"><label class="b main" id="snapL"><span id="snapT">1컷 찍기</span><input class="vh" type="file" id="snapF" accept="image/*" capture="user"></label><button id="auto">연속으로 찍기</button><label class="b" for="many" id="useF" data-t="use_file">사진 파일로 넣기</label><button id="cx" data-t="close">닫기</button></div></dialog>
+<dialog id="pdlg" aria-labelledby="pt"><h2 id="pt" data-t="pick_title">마음에 드는 사진 고르기</h2><p id="pm" role="status"></p><div id="shots"></div><div class="row"><button class="main" id="pok" data-t="pick_ok">이대로 넣기</button></div></dialog>
+<dialog id="dlg"><h2 data-t="done_title">완성됐어요</h2><img id="out" data-alt="done_alt" alt="완성된 오늘네컷"><p data-t="done_note">파일로 저장을 누르면 다운로드 폴더에 저장돼요.</p><div class="row"><button class="main" id="dl" data-t="download" hidden>파일로 저장</button><button id="close" data-t="close">닫기</button></div></dialog>
+<script src="i18n.js"></script><script src="app.js"></script></body></html>
