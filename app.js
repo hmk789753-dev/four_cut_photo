@@ -176,7 +176,8 @@ function opts(id,o,key,html){$(id).innerHTML=Object.keys(o).map(k=>`<button id="
 const say=t=>$('msg').textContent=t;
 
 /* ---------- 사진 넣기 ---------- */
-function shrink(src,w,h,flip){const k=Math.min(1,1600/Math.max(w,h)),c=document.createElement('canvas');c.width=w*k;c.height=h*k;const x=c.getContext('2d');if(flip){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(src,0,0,c.width,c.height);return{im:c,x:0,y:0,z:1}}
+// r(가로/세로)을 주면 그 비율로 가운데를 잘라낸다
+function shrink(src,w,h,flip,r){const sw=r?Math.min(w,h*r):w,sh=r?Math.min(h,w/r):h,k=Math.min(1,1600/Math.max(sw,sh)),c=document.createElement('canvas');c.width=sw*k;c.height=sh*k;const x=c.getContext('2d');if(flip){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(src,(w-sw)/2,(h-sh)/2,sw,sh,0,0,c.width,c.height);return{im:c,x:0,y:0,z:1}}
 const load=f=>new Promise((ok,no)=>{const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{ok(shrink(i,i.naturalWidth,i.naturalHeight));URL.revokeObjectURL(u)};i.onerror=()=>{URL.revokeObjectURL(u);no()};i.src=u});
 function pick(i){target=i;$('one').value='';$('one').click()}
 function choose(i){if(running)return;if(i>=0&&!S.ph[i])return pick(i);S.sel=S.sel==i?-1:i;chips();draw()}
@@ -210,7 +211,7 @@ $('snapF').onchange=async e=>{const f=e.target.files[0],i=nextCut();e.target.val
  chips();draw();if(nextCut()<0){$('cdlg').close();say('다 찍었어요!')}else camDlg(m||`${i+1}컷을 넣었어요. 이어서 찍어 주세요.`)};
 $('cx').onclick=()=>$('cdlg').close();
 $('auto').onclick=()=>{$('cdlg').close();shoot()};
-$('shoot').onclick=()=>{if(running)return;MOBILE?camDlg(nextCut()<0?'칸이 모두 찼어요. 연속으로 찍으면 처음부터 다시 찍어요.':'한 컷씩 기본 카메라로 찍거나, 5초씩 세면서 연속으로 찍을 수 있어요.'):shoot()};
+$('shoot').onclick=()=>{if(running)return;MOBILE?camDlg(nextCut()<0?'칸이 모두 찼어요. 연속으로 찍으면 처음부터 다시 찍어요. 2장 더 찍은 뒤 골라요.':'한 컷씩 기본 카메라로 찍거나, 5초씩 세면서 연속으로 찍을 수 있어요. 연속 촬영은 2장 더 찍은 뒤 골라요.'):shoot()};
 let live;const off=()=>{live?.getTracks().forEach(t=>t.stop());live=null;$('vid').srcObject=null};
 addEventListener('pagehide',off);
 async function cams(){try{return(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind=='videoinput'&&d.deviceId)}catch{return[]}}
@@ -231,12 +232,36 @@ async function shoot(){if(running)return;let why;running=true;const my=++token,v
  try{if(!navigator.mediaDevices?.getUserMedia)throw{name:'none'};
   await openCam(my);if(my!=token)throw 0;
   say('');S.sel=-1;let todo=[...Array(N()).keys()].filter(i=>!S.ph[i]);if(!todo.length)todo=[...Array(N()).keys()];
-  chips();$('cam').hidden=false;$('box').scrollIntoView({block:'nearest'});
-  for(const i of todo){for(let n=5;n&&my==token;n--){$('cnt').textContent=n;await wait(1000)}if(my!=token)break;S.ph[i]=shrink(v,v.videoWidth,v.videoHeight,true);draw();$('cnt').textContent='찰칵!';await wait(700)}
+  chips();$('cam').hidden=false;$('chips').hidden=true;$('edit').hidden=true;$('box').scrollIntoView({block:'nearest'});
+  // 채울 칸보다 EXTRA장 더 찍는다
+  need=todo;shots=[];const total=todo.length+EXTRA;
+  for(let k=0;k<total&&my==token;k++){const s=LAY[S.lay].s[todo[Math.min(k,todo.length-1)]],r=s.w/s.h;$('cam').style.setProperty('--r',r);film(total);for(let n=5;n&&my==token;n--){$('cnt').textContent=n;await wait(1000)}if(my!=token)break;shots.push(shrink(v,v.videoWidth,v.videoHeight,true,r));film(total);$('cnt').textContent='찰칵!';await wait(700)}
  }catch(e){if(e)why=WHY[e.name]||'이 화면에서는 카메라를 켤 수 없어요.'+(MOBILE?'':' Chrome이나 Edge에서 열어 보거나, 사진을 골라 넣어 주세요.')}
- off();$('cnt').textContent='';$('cam').hidden=true;running=false;chips();draw();
- say('');if(why){await fillCams();camDlg(why+(MOBILE&&nextCut()>=0?' 아래 찍기 버튼으로 한 컷씩 찍을 수도 있어요.':''))}}
+ off();$('cnt').textContent='';$('cam').hidden=true;$('film').hidden=true;$('chips').hidden=false;running=false;chips();draw();
+ say('');
+ // 칸보다 많이 찍었으면 고르고, 적게 찍었으면 순서대로 넣는다
+ if(shots.length>need.length)openPick();else fill(shots);
+ if(why){await fillCams();camDlg(why+(MOBILE&&nextCut()>=0?' 아래 찍기 버튼으로 한 컷씩 찍을 수도 있어요.':''))}}
 $('stop').onclick=()=>{token++};
+
+/* ---------- 찍은 사진 줄 ---------- */
+function film(total){const done=shots.length,box=$('cells');
+ if(!done)box.replaceChildren(...Array.from({length:total},(_,k)=>{const c=document.createElement('span');c.textContent=k+1;return c}));
+ const c=box.children[done-1];if(c&&!c.className){const i=new Image;i.src=shots[done-1].im.toDataURL('image/jpeg',.6);i.alt=done+'번째 사진';c.className='done';c.replaceChildren(i)}
+ $('left').textContent=done<total?`${total}장 중 ${done}장 찍었어요. ${total-done}장 남았어요.`:`${total}장 모두 찍었어요.`;
+ const first=$('film').hidden;$('film').hidden=false;if(first)$('film').scrollIntoView({block:'nearest'})}
+
+/* ---------- 사진 고르기 ---------- */
+const EXTRA=2;
+let shots=[],need=[],picked=[];
+function fill(list){list.slice(0,need.length).forEach((p,k)=>S.ph[need[k]]=p);shots=[];chips();draw()}
+function mark(){[...$('shots').children].forEach((b,k)=>{const n=picked.indexOf(k);b.setAttribute('aria-pressed',n>=0);b.lastChild.textContent=n<0?'':n+1});
+ $('pm').textContent=`${shots.length}장 중 ${need.length}장을 넣을 순서대로 눌러 주세요. (${picked.length}/${need.length})`;$('pok').disabled=picked.length!=need.length}
+function openPick(){picked=[];$('shots').replaceChildren(...shots.map((p,k)=>{const b=document.createElement('button'),i=new Image;i.src=p.im.toDataURL('image/jpeg',.8);i.alt=k+1+'번째 사진';b.append(i,document.createElement('b'));
+  b.onclick=()=>{const n=picked.indexOf(k);if(n>=0)picked.splice(n,1);else if(picked.length<need.length)picked.push(k);mark()};return b}));mark();$('pdlg').showModal()}
+$('pok').onclick=()=>$('pdlg').close();
+// Esc 등으로 닫혀도 찍은 사진이 사라지지 않게, 고른 것 다음에 남은 순서대로 채운다
+$('pdlg').onclose=()=>fill([...picked.map(k=>shots[k]),...shots.filter((_,k)=>!picked.includes(k))]);
 
 /* ---------- 저장 ---------- */
 let blob;

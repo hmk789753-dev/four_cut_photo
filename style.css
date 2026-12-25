@@ -25,16 +25,30 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red);margin-right
 .ck{display:flex;align-items:center;min-height:44px}
 .vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 #msg{min-height:24px;margin:0;text-align:center}
+#film{width:100%;text-align:center}
+#left{margin:0 0 6px}
+#cells{display:flex;justify-content:center;gap:6px}
+#cells span{flex:0 1 64px;height:48px;display:grid;place-items:center;border:2px dashed var(--line);border-radius:8px;background:#fff;overflow:hidden}
+#cells span.done{border:2px solid var(--red)}
+#cells img{width:100%;height:44px;object-fit:cover}
 #edit{background:#fff;border-radius:14px;padding:10px 16px 14px;width:100%;max-width:460px}
 [hidden]{display:none!important}
 #cam{position:absolute;inset:0;background:#3b1a1c;display:grid;place-items:center;overflow:hidden;border-radius:12px;z-index:2}
-#cam video{width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}
+#cam{container-type:size}
+#cam video{width:min(100cqw,100cqh * var(--r,1.333));aspect-ratio:var(--r,1.333);object-fit:cover;transform:scaleX(-1)}
 #cnt{position:absolute;font-size:120px;line-height:1;color:#fff;text-shadow:0 4px 0 var(--red)}
 #stop{position:absolute;bottom:12px}
 dialog{border:0;border-radius:18px;padding:20px;max-width:min(92vw,560px);color:var(--ink);background:#fff;text-align:center}
 dialog::backdrop{background:#3b1a1ccc}
 dialog img{max-width:100%;max-height:58vh;box-shadow:0 0 0 1px var(--line);-webkit-touch-callout:default}
 dialog .row{justify-content:center}
+#pdlg{width:min(92vw,560px)}
+#shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+#shots button{position:relative;padding:4px}
+#shots img{display:block;width:100%;height:120px;object-fit:contain}
+#shots b{position:absolute;top:8px;left:8px;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font-weight:400}
+#shots b:empty{display:none}
+button:disabled{opacity:.45;cursor:default}
 select{font:inherit;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:12px;min-height:44px;padding:6px 10px;max-width:100%}
 @media(min-width:681px){#stage{position:sticky;top:0;align-self:start}}
 @media(max-width:680px){main{grid-template-columns:minmax(0,1fr)}#cv{max-height:62vh}}

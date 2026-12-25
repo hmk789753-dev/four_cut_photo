@@ -10,6 +10,7 @@
 <section id="stage" aria-label="미리보기">
  <div id="box"><canvas id="cv" role="img" aria-label="인생네컷 미리보기"></canvas>
   <div id="cam" hidden><video id="vid" playsinline muted autoplay></video><div id="cnt" aria-live="assertive"></div><button id="stop">그만 찍기</button></div></div>
+ <div id="film" hidden><p id="left" role="status"></p><div id="cells"></div></div>
  <div class="row" id="chips" style="justify-content:center"></div>
  <div id="edit" hidden><label for="zoom" id="zl">확대</label><input type="range" id="zoom" min="1" max="3" step="0.01" value="1">
   <div class="row"><button id="rep">사진 바꾸기</button><button id="swap">다음 컷과 자리 바꾸기</button><button id="del">빼기</button></div></div>
@@ -29,5 +30,6 @@
 </section>
 </main>
 <dialog id="cdlg"><h2 id="ct">카메라로 찍기</h2><p id="cm"></p><div id="pickW" hidden style="margin-bottom:12px"><label for="camsel">사용할 카메라</label><br><select id="camsel"></select></div><div class="row"><label class="b main" id="snapL"><span id="snapT">1컷 찍기</span><input class="vh" type="file" id="snapF" accept="image/*" capture="user"></label><button id="auto">연속으로 찍기</button><label class="b" for="many" id="useF">사진 파일로 넣기</label><button id="cx">닫기</button></div></dialog>
+<dialog id="pdlg" aria-labelledby="pt"><h2 id="pt">마음에 드는 사진 고르기</h2><p id="pm" role="status"></p><div id="shots"></div><div class="row"><button class="main" id="pok">이대로 넣기</button></div></dialog>
 <dialog id="dlg"><h2>완성됐어요</h2><img id="out" alt="완성된 인생네컷"><p>파일로 저장을 누르면 다운로드 폴더에 저장돼요.</p><div class="row"><button class="main" id="dl" hidden>파일로 저장</button><button id="close">닫기</button></div></dialog>
 <script src="app.js"></script></body></html>
